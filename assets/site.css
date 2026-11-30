@@ -1412,3 +1412,4 @@ html.a11y .about.ok-light .hlines{display:none}
 .dcard>*{min-width:0}
 @media(max-width:374px){.dcard{grid-template-columns:78px 1fr;column-gap:12px;padding:14px}.dcard .act{flex-wrap:wrap}.dcard .act .btn{flex:1 1 120px}}
 @media(max-width:374px){.dcard .ava{width:100%!important;min-width:0}}
+form.bk.busy button[type=submit]{opacity:.6;pointer-events:none}

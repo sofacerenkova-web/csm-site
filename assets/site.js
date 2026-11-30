@@ -53,17 +53,22 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href="#zapis"]
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeBook();closeSearch()}});
 
 /* ---------- формы: согласие отдельным чекбоксом (152-ФЗ ст. 9) ---------- */
-$$('form.bk').forEach(f=>{f.addEventListener('submit',e=>{e.preventDefault();
+$$('form.bk').forEach(f=>{const hp=document.createElement('input');hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';hp.setAttribute('aria-hidden','true');hp.style.cssText='position:absolute;left:-9999px;width:1px;height:1px;opacity:0';f.appendChild(hp);f.addEventListener('submit',e=>{e.preventDefault();if(f.classList.contains('busy'))return;{const q=f.querySelector('.ferr');if(q){q.dataset.t=q.dataset.t||q.textContent;q.textContent=q.dataset.t}}
  const req=$$('[required]',f).filter(x=>x.type==='checkbox'?!x.checked:!String(x.value).trim());
  if(req.length){f.classList.add('err');req[0].focus();return}
  f.classList.remove('err');
  /* ИНТЕГРАЦИЯ: отправить данные в CRM/МИС на российском сервере и записать в журнал согласий
     дату, время, IP и версию текста согласия (CONSENT_VERSION). */
- const data={form:f.dataset.form||'zapis',consent_version:'2026-11-01',ts:new Date().toISOString()};
+ const data={form:f.dataset.form||'zapis',consent_version:'2026-11-01',page:location.pathname,ts:new Date().toISOString()};
  $$('input,select,textarea',f).forEach(x=>{if(x.name)data[x.name]=x.type==='checkbox'?x.checked:x.value});
- window.dispatchEvent(new CustomEvent('csm:lead',{detail:data}));
- if(window.ym&&CSM.YM_ID)try{ym(CSM.YM_ID,'reachGoal','lead_'+data.form)}catch(_){}
- f.classList.add('done')})});
+ const er=$('.ferr',f),et=er&&er.dataset.t;
+ f.classList.add('busy');
+ fetch('/send.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(r=>{if(!r.ok)throw r.status;
+  window.dispatchEvent(new CustomEvent('csm:lead',{detail:data}));
+  if(window.ym&&CSM.YM_ID)try{ym(CSM.YM_ID,'reachGoal','lead_'+data.form)}catch(_){}
+  if(er)er.textContent=et;f.classList.add('done')})
+ .catch(()=>{if(er)er.textContent='Не удалось отправить заявку. Пожалуйста, позвоните нам: +7 (913) 55-88-711.';f.classList.add('err')})
+ .finally(()=>f.classList.remove('busy'))})});
 
 /* ---------- cookie-баннер: Метрика только после согласия ---------- */
 CSM.YM_ID=null; /* ← номер счётчика Яндекс Метрики */
