@@ -38,11 +38,12 @@ RewriteEngine On
 
 # www → без www
 RewriteCond %{HTTP_HOST} ^www\.csm-ci\.ru$ [NC]
-RewriteRule ^(.*)$ http://csm-ci.ru/$1 [R=301,L]
+RewriteRule ^(.*)$ https://csm-ci.ru/$1 [R=301,L]
 
-# HTTPS — включить после выпуска SSL-сертификата (убрать # у двух строк ниже)
-#RewriteCond %{HTTPS} !=on
-#RewriteRule ^(.*)$ https://csm-ci.ru/$1 [R=301,L]
+# HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^(.*)$ https://csm-ci.ru/$1 [R=301,L]
 
 # Старые адреса сайта на Тильде → новые страницы (301)
 RewriteRule ^3d-uzi-malogo-taza/?$ /diagnostika.html [R=301,L]
