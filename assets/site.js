@@ -87,8 +87,8 @@ function closeSearch(){so&&so.classList.remove('open')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-search]')){e.preventDefault();so.classList.add('open');setTimeout(()=>$('input',so).focus(),80)}if(e.target.closest('#search .x'))closeSearch()});
 const norm=s=>String(s).toLowerCase().replace(/ё/g,'е');
 function index(){const out=[];(window.CSM_PAGES||[]).forEach(p=>out.push({t:p.t,d:p.d,u:p.u,k:'Страница',x:norm(p.t+' '+p.d+' '+(p.x||''))}));
- (D.DOCTORS||[]).forEach(d=>out.push({t:d.name,d:d.role,u:'vrach-'+d.id,k:'Врач',x:norm(d.name+'.html '+d.role+' '+d.spec)}));
- (D.PRICES||[]).forEach(c=>c.items.forEach(i=>out.push({t:i[1],d:c.cat+' · '+i[2]+' ₽',u:'ceny.html?q='+encodeURIComponent(i[1].slice(0,40)),k:'Услуга',x:norm(i[1]+' '+c.cat+' '+i[0])})));return out}
+ (D.DOCTORS||[]).forEach(d=>out.push({t:d.name,d:d.role,u:'vrach-'+d.id,k:'Врач',x:norm(d.name+' '+d.role+' '+d.spec)}));
+ (D.PRICES||[]).forEach(c=>c.items.forEach(i=>out.push({t:i[1],d:c.cat+' · '+i[2]+' ₽',u:'ceny?q='+encodeURIComponent(i[1].slice(0,40)),k:'Услуга',x:norm(i[1]+' '+c.cat+' '+i[0])})));return out}
 let IDX=null;
 if(so){const inp=$('input',so),ul=$('ul',so),hint=$('.hint',so);inp.addEventListener('input',()=>{if(!window.CSM_PAGES&&!window.__pgl){window.__pgl=1;const sc=document.createElement('script');sc.src='assets/pages.js';sc.onload=()=>{IDX=null;inp.dispatchEvent(new Event('input'))};document.head.appendChild(sc)}IDX=IDX||index();const q=norm(inp.value.trim());ul.innerHTML='';if(q.length<2){hint.textContent='Например: УЗИ, SVF, гинеколог, ЭКГ, массаж';return}
  const ws=q.split(/\s+/);const r=IDX.filter(i=>ws.every(w=>i.x.indexOf(w)>-1)).map(i=>[i,(norm(i.t).indexOf(q)>-1?0:2)+(i.k==='Страница'?0:1)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).slice(0,24);
@@ -102,7 +102,7 @@ $$('[data-prices]').forEach(el=>{const dir=el.dataset.prices,only=el.dataset.cat
  const cats=(D.PRICES||[]).filter(c=>c.dir===dir&&(!only||c.cat===only));const lim=Math.min(+el.dataset.limit||6,cats.length>1?4:6);
  let html='';cats.forEach(c=>{const more=c.items.length>lim+2;const it=more?c.items.slice(0,lim):c.items;
   html+='<div class="pt"><h3>'+esc(c.cat)+'</h3>'+CSM.priceRows(it)+(more?'<div class="pt-more" hidden>'+CSM.priceRows(c.items.slice(lim))+'</div><button type="button" class="pt-tg" data-n="'+(c.items.length-lim)+'">Показать ещё '+(c.items.length-lim)+' '+(c.items.length-lim>4?'позиций':'позиции')+'</button>':'')+'</div>'});
- el.innerHTML=html+'<div class="pt-meta"><span>Цены в рублях, актуальны на '+D.PRICE_DATE+'. Полный прайс — на странице <a href="ceny.html" style="color:var(--acc)">«Цены»</a>.</span><span>Стоимость препаратов указана отдельно, если не оговорено иное.</span></div>'});
+ el.innerHTML=html+'<div class="pt-meta"><span>Цены в рублях, актуальны на '+D.PRICE_DATE+'. Полный прайс — на странице <a href="ceny" style="color:var(--acc)">«Цены»</a>.</span><span>Стоимость препаратов указана отдельно, если не оговорено иное.</span></div>'});
 
 document.addEventListener('click',e=>{const b=e.target.closest('.pt-tg');if(!b)return;const m=b.previousElementSibling;const o=m.hidden;m.hidden=!o;b.textContent=o?'Свернуть':'Показать ещё '+b.dataset.n+(b.dataset.n>4?' позиций':' позиции');if(!o)b.closest('.pt').scrollIntoView({block:'nearest',behavior:'smooth'})});
 /* ---------- полный прайс с поиском и фильтром ---------- */
@@ -112,17 +112,17 @@ if(pl){const inp=$('#pq'),fb=$('#pf'),out=$('#plist');let cur='all';
  cats.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c.t;b.dataset.k=c.k;b.onclick=()=>{cur=c.k;draw()};fb.appendChild(b)});
  function draw(){const q=norm(inp.value.trim());[].forEach.call(fb.children,b=>b.classList.toggle('on',b.dataset.k===cur));let html='',n=0;const used={};
   (D.PRICES||[]).forEach(c=>{if(cur!=='all'&&c.dir!==cur)return;const it=c.items.filter(i=>!q||norm(i[1]+' '+i[0]+' '+c.cat).indexOf(q)>-1);if(!it.length)return;n+=it.length;
-   const d=(D.DIRECTIONS||[]).find(x=>x.slug===c.dir);html+='<div class="pt"'+(used[c.dir]?'':' id="'+c.dir+'"')+'><h3>';used[c.dir]=1;html+=''+esc(c.cat)+(d?'<a href="'+d.slug+'.html">О направлении →</a>':'')+'</h3>'+(function(){const L=(!q&&innerWidth<=700)?5:1e9,more=it.length>L+2;return CSM.priceRows(more?it.slice(0,L):it,inp.value.trim())+(more?'<div class="pt-more" hidden>'+CSM.priceRows(it.slice(L))+'</div><button type="button" class="pt-tg" data-n="'+(it.length-L)+'">Показать ещё '+(it.length-L)+' '+(it.length-L>4?'позиций':'позиции')+'</button>':'')})()+'</div>'});
+   const d=(D.DIRECTIONS||[]).find(x=>x.slug===c.dir);html+='<div class="pt"'+(used[c.dir]?'':' id="'+c.dir+'"')+'><h3>';used[c.dir]=1;html+=''+esc(c.cat)+(d?'<a href="'+d.slug+'">О направлении →</a>':'')+'</h3>'+(function(){const L=(!q&&innerWidth<=700)?5:1e9,more=it.length>L+2;return CSM.priceRows(more?it.slice(0,L):it,inp.value.trim())+(more?'<div class="pt-more" hidden>'+CSM.priceRows(it.slice(L))+'</div><button type="button" class="pt-tg" data-n="'+(it.length-L)+'">Показать ещё '+(it.length-L)+' '+(it.length-L>4?'позиций':'позиции')+'</button>':'')})()+'</div>'});
   out.innerHTML=html||'<div class="pt empty">По запросу ничего не найдено. Уточните у администратора: <a href="tel:'+D.CLINIC.tel+'">'+D.CLINIC.phone+'</a></div>';$('#pn').textContent=n}
  inp.addEventListener('input',draw);const qs=new URLSearchParams(location.search).get('q');if(qs)inp.value=qs;
  const hs=location.hash.slice(1);if(hs&&cats.some(c=>c.k===hs))cur=hs;draw()}
 
 /* ---------- врачи ---------- */
 const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('');
-CSM.docCard=d=>'<article class="dcard rv"><a class="ava'+(d.photo?'':' nophoto')+'" href="vrach-'+d.id+'.html" aria-label="'+esc(d.name)+'">'+'<span class="ini">'+ini(d.name)+'</span><i></i>'+(d.photo?'<img src="'+d.photo+'" alt="'+esc(d.name)+'" loading="lazy" onerror="this.remove()">':'')+'</a>'+
- '<span class="tg">'+esc(d.spec)+'</span><h3><a href="vrach-'+d.id+'.html">'+esc(d.name)+'</a></h3><p class="rl">'+esc(d.role)+'</p><dl>'+
+CSM.docCard=d=>'<article class="dcard rv"><a class="ava'+(d.photo?'':' nophoto')+'" href="vrach-'+d.id+'" aria-label="'+esc(d.name)+'">'+'<span class="ini">'+ini(d.name)+'</span><i></i>'+(d.photo?'<img src="'+d.photo+'" alt="'+esc(d.name)+'" loading="lazy" onerror="this.remove()">':'')+'</a>'+
+ '<span class="tg">'+esc(d.spec)+'</span><h3><a href="vrach-'+d.id+'">'+esc(d.name)+'</a></h3><p class="rl">'+esc(d.role)+'</p><dl>'+
  (d.exp?'<div><dt>Стаж</dt><dd>'+esc(d.exp)+'</dd></div>':'')+'<div><dt>Приём</dt><dd>по предварительной записи</dd></div>'+(d.pd?'<div><dt>Отзывы</dt><dd><a class="pdl" href="'+d.pd+'" target="_blank" rel="noopener">на ПроДокторов ↗</a></dd></div>':'')+'</dl>'+
- '<div class="act"><a class="btn btn-r" href="#zapis" data-dir="'+esc(d.spec)+'" data-note="Запись к врачу: '+esc(d.name)+'">Записаться</a><a class="btn btn-m" href="vrach-'+d.id+'.html">Профиль</a></div></article>';
+ '<div class="act"><a class="btn btn-r" href="#zapis" data-dir="'+esc(d.spec)+'" data-note="Запись к врачу: '+esc(d.name)+'">Записаться</a><a class="btn btn-m" href="vrach-'+d.id+'">Профиль</a></div></article>';
 $$('[data-doctors]').forEach(el=>{const dir=el.dataset.doctors;el.innerHTML=(D.DOCTORS||[]).filter(d=>!dir||d.dirs.indexOf(dir)>-1).map(CSM.docCard).join('')});
 const dl=$('[data-doclist]');
 if(dl){const fb=$('#df'),out=$('#dlist');const specs=['Все'].concat([...new Set(D.DOCTORS.map(d=>d.spec))].sort((a,b)=>a.localeCompare(b,'ru')));let cur='Все';
@@ -130,24 +130,24 @@ if(dl){const fb=$('#df'),out=$('#dlist');const specs=['Все'].concat([...new S
  function draw(){[].forEach.call(fb.children,b=>b.classList.toggle('on',b.textContent===cur));const L=D.DOCTORS.filter(d=>cur==='Все'||d.spec===cur),N=9;out.innerHTML=L.map(CSM.docCard).join('');$$('.rv',out).forEach(x=>x.classList.add('in'));
   let mb=$('.dl-more',dl);if(mb)mb.remove();if(L.length>N){[].slice.call(out.children,N).forEach(c=>c.hidden=true);mb=document.createElement('button');mb.type='button';mb.className='pt-tg dl-more';mb.textContent='Показать всех врачей ('+L.length+')';mb.onclick=()=>{[].forEach.call(out.children,c=>c.hidden=false);mb.remove()};out.after(mb)}}
  draw()}
-/* профиль врача: vrach.html?id= */
+/* профиль врача: vrach?id= */
 const dp=$('[data-doctor]');
-if(dp){const id=window.CSM_DOC||new URLSearchParams(location.search).get('id');const d=(D.DOCTORS||[]).find(x=>x.id===id);if(!d){location.replace('vrachi.html');return}
+if(dp){const id=window.CSM_DOC||new URLSearchParams(location.search).get('id');const d=(D.DOCTORS||[]).find(x=>x.id===id);if(!d){location.replace('vrachi');return}
  document.title=d.name+' — '+d.role+' · Центр современной медицины, Красноярск';
  const md2=$('meta[name=description]');md2&&md2.setAttribute('content',d.name+', '+d.role.toLowerCase()+' в Центре современной медицины (Красноярск). Образование, стаж, запись онлайн.');
  $$('[data-f]',dp).forEach(el=>{const k=el.dataset.f;let v=d[k];if(k==='ini')v=ini(d.name);el.textContent=v||el.dataset.empty||'уточняется'});
  const cr=$('#crumbName');if(cr)cr.textContent=d.name;
  const dirs=(D.DIRECTIONS||[]).filter(x=>d.dirs.indexOf(x.slug)>-1);
- const dk=$('#docDirs');if(dk)dk.innerHTML=dirs.map(x=>'<a href="'+x.slug+'.html"><span>'+esc(x.title)+'<small>Направление · приём от '+x.from+'</small></span><span class="ar">'+ARR+'</span></a>').join('');
+ const dk=$('#docDirs');if(dk)dk.innerHTML=dirs.map(x=>'<a href="'+x.slug+'"><span>'+esc(x.title)+'<small>Направление · приём от '+x.from+'</small></span><span class="ar">'+ARR+'</span></a>').join('');
  const pp=$('#docPrices');if(pp&&dirs[0])pp.setAttribute('data-dir',dirs[0].slug);
  $$('[data-book-doc]').forEach(b=>{b.dataset.dir=d.spec;b.dataset.note='Запись к врачу: '+d.name});
- const pr=$('#docPrice');if(pr){const c=(D.PRICES||[]).find(c=>c.dir===d.dirs[0]);if(c)pr.innerHTML=CSM.priceRows(c.items.slice(0,6))+'<div class="pr"><code></code><span><a href="'+d.dirs[0]+'.html" style="color:var(--acc)">Все услуги направления →</a></span><b></b></div>'}
+ const pr=$('#docPrice');if(pr){const c=(D.PRICES||[]).find(c=>c.dir===d.dirs[0]);if(c)pr.innerHTML=CSM.priceRows(c.items.slice(0,6))+'<div class="pr"><code></code><span><a href="'+d.dirs[0]+'" style="color:var(--acc)">Все услуги направления →</a></span><b></b></div>'}
  const ot=$('#docOthers');if(ot)ot.innerHTML=D.DOCTORS.filter(x=>x.id!==d.id&&x.dirs.some(s=>d.dirs.indexOf(s)>-1)).concat(D.DOCTORS.filter(x=>x.id!==d.id&&!x.dirs.some(s=>d.dirs.indexOf(s)>-1))).slice(0,3).map(CSM.docCard).join('');
  const ld={"@context":"https://schema.org","@type":"Physician","name":d.name,"medicalSpecialty":d.spec,"worksFor":{"@type":"MedicalClinic","name":D.CLINIC.name},"address":{"@type":"PostalAddress","addressLocality":"Красноярск","streetAddress":"ул. Карла Маркса, 75А"},"telephone":D.CLINIC.phone};
  const s=document.createElement('script');s.type='application/ld+json';s.textContent=JSON.stringify(ld);document.head.appendChild(s)}
 
 /* ---------- направления (хаб) ---------- */
-$$('[data-tiles]').forEach(el=>{el.innerHTML=(D.DIRECTIONS||[]).map((d,i)=>'<a class="tile rv" style="--d:'+(i%3*90)+'ms" href="'+d.slug+'.html">'+(d.img?'<img src="assets/img/'+d.img+'" alt="'+esc(d.title)+'" loading="lazy">':'<span class="npb" role="img" aria-label="Фото скоро"></span>')+'<span class="n">'+String(i+1).padStart(2,'0')+'</span><div class="in3"><h3>'+esc(d.title)+'</h3><p>'+esc(d.short)+'</p><div class="ft2"><span>от '+d.from.replace(/^от /,'')+'</span><span class="ar">'+ARR+'</span></div></div></a>').join('')});
+$$('[data-tiles]').forEach(el=>{el.innerHTML=(D.DIRECTIONS||[]).map((d,i)=>'<a class="tile rv" style="--d:'+(i%3*90)+'ms" href="'+d.slug+'">'+(d.img?'<img src="assets/img/'+d.img+'" alt="'+esc(d.title)+'" loading="lazy">':'<span class="npb" role="img" aria-label="Фото скоро"></span>')+'<span class="n">'+String(i+1).padStart(2,'0')+'</span><div class="in3"><h3>'+esc(d.title)+'</h3><p>'+esc(d.short)+'</p><div class="ft2"><span>от '+d.from.replace(/^от /,'')+'</span><span class="ar">'+ARR+'</span></div></div></a>').join('')});
 
 /* ---------- анимации (как на главной) ---------- */
 function wrap(n,c){[].slice.call(n.childNodes).forEach(x=>{if(x.nodeType===3){const f=document.createDocumentFragment();x.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(' '));return}const o=document.createElement('span');o.className='hw';const i=document.createElement('span');i.style.setProperty('--i',c.n++);i.textContent=w;o.appendChild(i);f.appendChild(o)});x.replaceWith(f)}else if(x.nodeType===1&&x.tagName!=='BR'&&x.tagName!=='A')wrap(x,c)})}
