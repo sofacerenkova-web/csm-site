@@ -1430,3 +1430,8 @@ form.bk.busy button[type=submit]{opacity:.6;pointer-events:none}
  header .hd .hc .ib{width:34px;height:34px}
  header .hd .hc .t b{font-size:13.5px;letter-spacing:-.02em}
 }
+/* окно «Спасибо» в модальной форме: заголовок по центру, крестик остаётся */
+.modal form .sent h3{padding-right:0;margin:0 0 10px}
+.modal form .sent{padding:44px 16px 36px}
+.modal form .sent p{max-width:360px;margin:0 auto}
+.modal form.done>.x{display:block}
