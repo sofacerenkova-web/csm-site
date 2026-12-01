@@ -51,8 +51,8 @@ if (!empty($in['website'])) out(200, ['ok' => true]);
 /* метка формы: подпись сервера, не старше 2 часов */
 $tt = (int)($in['_t'] ?? 0); $ts = (string)($in['_s'] ?? '');
 if ($tt <= 0 || $now - $tt > 7200 || !hash_equals(hash_hmac('sha256', (string)$tt, $KEY), $ts)) out(403, ['ok' => false, 'error' => 'token']);
-/* человек не заполняет форму быстрее 3 секунд */
-if ((int)($in['_f'] ?? 0) < 3000) out(200, ['ok' => true]);
+/* человек не заполняет форму быстрее 1,5 секунды */
+if ((int)($in['_f'] ?? 0) < 1500) out(200, ['ok' => true]);
 
 $name    = $clean($in['name'] ?? '', 100);
 $phone   = $clean($in['phone'] ?? '', 40);
@@ -66,6 +66,9 @@ $consent = !empty($in['consent']) && $in['consent'] !== 'false';
 $ads     = !empty($in['ads']) && $in['ads'] !== 'false';
 
 $digits = preg_replace('/\D/', '', $phone) ?? '';
+/* 8XXXXXXXXXX и 7XXXXXXXXXX → +7 (XXX) XXX-XX-XX для письма */
+$d10 = strlen($digits) === 11 && ($digits[0] === '8' || $digits[0] === '7') ? substr($digits, 1) : (strlen($digits) === 10 ? $digits : '');
+$phoneOut = $d10 !== '' ? sprintf('+7 (%s) %s-%s-%s', substr($d10, 0, 3), substr($d10, 3, 3), substr($d10, 6, 2), substr($d10, 8, 2)) : $phone;
 if ($name === '' || mb_strlen($name) > 60 || strlen($digits) < 10 || strlen($digits) > 15 || !preg_match('~^[\d\s()+\-.]+$~', $phone) || !$consent) out(422, ['ok' => false, 'error' => 'validation']);
 /* ссылки в заявке — признак спама */
 if (preg_match('~https?:|www\.|\[url|<a\s|\.(com|net|org|xyz|top|info|biz|online|site|shop)\b~iu', $name . ' ' . $comment)) out(422, ['ok' => false, 'error' => 'links']);
@@ -84,7 +87,7 @@ $forms = ['zapis' => 'Форма записи на странице', 'modal' =>
 $when = (new DateTime('now', new DateTimeZone('Asia/Krasnoyarsk')))->format('d.m.Y H:i');
 
 $body = "Новая заявка с сайта csm-ci.ru\n\n"
-      . "Имя: $name\nТелефон: $phone\n"
+      . "Имя: $name\nТелефон: $phoneOut" . ($phoneOut !== $phone ? " (введено: $phone)" : '') . "\n"
       . ($dir !== '' ? "Направление: $dir\n" : '')
       . ($doctor !== '' ? "Врач: $doctor\n" : '')
       . ($comment !== '' ? "Комментарий: $comment\n" : '')

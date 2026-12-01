@@ -1,3 +1,4 @@
+if(/github\.io$/.test(location.hostname)){location.replace('https://csm-ci.ru'+location.pathname.replace(/^\/csm-site/,'').replace(/\.html$/,'').replace(/\/index$/,'/')+location.hash)}
 /* Новая страница всегда открывается сверху (кроме якорей и кнопки «Назад») */
 (function(){let t='navigate';try{const n=performance.getEntriesByType('navigation')[0];if(n)t=n.type}catch(e){}
  if(t==='back_forward'||location.hash)return;
@@ -64,8 +65,9 @@ $$('form.bk').forEach(f=>{const hp=document.createElement('input');hp.name='webs
  const er=$('.ferr',f),et=er&&er.dataset.t;
  f.classList.add('busy');
  data._f=Math.round(performance.now());
- fetch('/send.php?token=1',{cache:'no-store'}).then(r=>r.json()).then(k=>{data._t=k.t;data._s=k.s;
- return fetch('/send.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})}).then(r=>{if(!r.ok)throw r.status;
+ const go=()=>fetch('/send.php?token=1',{cache:'no-store',credentials:'same-origin'}).then(r=>r.json()).then(k=>{data._t=k.t;data._s=k.s;
+ return fetch('/send.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
+ go().then(r=>r.status===403?go():r).then(r=>{if(!r.ok)throw r.status;
   window.dispatchEvent(new CustomEvent('csm:lead',{detail:data}));
   if(window.ym&&CSM.YM_ID)try{ym(CSM.YM_ID,'reachGoal','lead_'+data.form)}catch(_){}
   if(er)er.textContent=et;f.classList.add('done')})
