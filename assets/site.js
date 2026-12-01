@@ -75,15 +75,17 @@ $$('form.bk').forEach(f=>{const hp=document.createElement('input');hp.name='webs
  .finally(()=>f.classList.remove('busy'))})});
 
 /* ---------- cookie-баннер: Метрика только после согласия ---------- */
-CSM.YM_ID=null; /* ← номер счётчика Яндекс Метрики */
+CSM.YM_ID=114794971; /* ← номер счётчика Яндекс Метрики */
 function loadMaps(){$$('iframe[data-src]').forEach(f=>{f.src=f.dataset.src;f.removeAttribute('data-src');const b=f.parentNode.querySelector('.mload');b&&b.remove()})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-map]'))loadMaps()});
-function loadMetrika(){loadMaps();if(!CSM.YM_ID||window.ym)return;(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(CSM.YM_ID,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false})}
+function loadMetrika(){loadMaps();if(!CSM.YM_ID||window.ym)return;(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id='+CSM.YM_ID,'ym');ym(CSM.YM_ID,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:'dataLayer',referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true})}
+/* Вебвизор не записывает, что вводят в форму записи (имя, телефон, комментарий) */
+$$('form.bk input,form.bk textarea,form.bk select').forEach(x=>x.classList.add('ym-disable-keys'));
 const ck=$('#cookie'),cv=ls.get('csm_cookie');
 if(cv==='yes')loadMetrika();else if(!cv&&ck)setTimeout(()=>ck.classList.add('show'),1200);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cookie]');if(!b)return;ls.set('csm_cookie',b.dataset.cookie);ck&&ck.classList.remove('show');if(b.dataset.cookie==='yes')loadMetrika()});
 /* цели: звонок и мессенджер */
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="tel:"],a[href*="t.me/"]');if(a&&window.ym&&CSM.YM_ID)try{ym(CSM.YM_ID,'reachGoal',a.href.startsWith('tel:')?'call':'messenger')}catch(_){}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="tel:"],a[href*="t.me/"],a[href*="max.ru/"]');if(a&&window.ym&&CSM.YM_ID)try{ym(CSM.YM_ID,'reachGoal',a.href.startsWith('tel:')?'call':'messenger')}catch(_){}});
 
 /* ---------- поиск по сайту ---------- */
 const so=$('#search');
