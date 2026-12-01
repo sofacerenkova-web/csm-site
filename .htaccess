@@ -34,7 +34,25 @@ Options -Indexes
   Require all denied
 </FilesMatch>
 
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
 RewriteEngine On
+
+# Защита от ботов: агрессивные сборщики данных и SEO-сканеры (поисковики Яндекс, Google, Bing не затронуты)
+RewriteCond %{HTTP_USER_AGENT} (AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Bytespider|BLEXBot|DataForSeoBot|serpstatbot|MegaIndex|Barkrowler|ZoominfoBot|SeekportBot|Sogou|360Spider|YisouSpider|Baiduspider|MauiBot|AspiegelBot|masscan|zgrab|nikto|sqlmap|Nuclei) [NC]
+RewriteRule ^ - [F,L]
+# запросы без User-Agent
+RewriteCond %{HTTP_USER_AGENT} ^-?$
+RewriteRule ^ - [F,L]
+# обработчик заявок — только GET/POST
+RewriteCond %{REQUEST_METHOD} !^(GET|POST)$
+RewriteRule ^send\.php$ - [F,L]
+# служебные и чужие пути (сканеры уязвимостей)
+RewriteRule ^(wp-admin|wp-login\.php|wp-content|xmlrpc\.php|phpmyadmin|\.env|\.git) - [F,L,NC]
 
 # www → без www
 RewriteCond %{HTTP_HOST} ^www\.csm-ci\.ru$ [NC]

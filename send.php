@@ -8,6 +8,31 @@ const MAIL_TO   = 'zcm0711@mail.ru';
 const MAIL_FROM = 'noreply@csm-ci.ru';
 
 function out(int $code, array $data): void { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE); exit; }
+
+/* папка данных вне корня сайта: журнал согласий, ключ защиты, счётчики */
+$home = dirname(__DIR__, 2);
+$dataDir = (is_dir($home) && is_writable($home)) ? $home . '/csm-data' : __DIR__ . '/.data';
+if (!is_dir($dataDir)) @mkdir($dataDir, 0700, true);
+if (str_ends_with($dataDir, '/.data') && !file_exists($dataDir . '/.htaccess')) @file_put_contents($dataDir . '/.htaccess', "Require all denied\n");
+$keyFile = $dataDir . '/form.key';
+if (!is_file($keyFile)) @file_put_contents($keyFile, bin2hex(random_bytes(32)), LOCK_EX);
+$KEY = (string)@file_get_contents($keyFile);
+if (strlen($KEY) < 32) $KEY = hash('sha256', __FILE__ . php_uname());
+$now = time();
+$ip  = $_SERVER['REMOTE_ADDR'] ?? '';
+$ua  = $_SERVER['HTTP_USER_AGENT'] ?? '';
+
+/* запросы не с нашего сайта и без браузера */
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$host = strtolower(preg_replace('~^www\.~i', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+if ($origin !== '' && strtolower(preg_replace('~^https?://(www\.)?~i', '', $origin)) !== $host) out(403, ['ok' => false]);
+if ($ua === '' || preg_match('~curl|wget|python|httpclient|okhttp|go-http|java/|libwww|scrapy|headless~i', $ua)) out(403, ['ok' => false]);
+
+/* выдача одноразовой метки формы: браузер запрашивает её перед отправкой */
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['token'])) {
+  header('Cache-Control: no-store');
+  out(200, ['t' => $now, 's' => hash_hmac('sha256', (string)$now, $KEY)]);
+}
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['ok' => false]);
 
 $raw = file_get_contents('php://input', false, null, 0, 20000);
@@ -20,7 +45,14 @@ $clean = static function ($v, int $max): string {
   return mb_substr(trim($v), 0, $max);
 };
 
-if (!empty($in['website'])) out(200, ['ok' => true]);            // ловушка для ботов
+/* ловушка: скрытое поле заполняют только боты — делаем вид, что всё хорошо */
+if (!empty($in['website'])) out(200, ['ok' => true]);
+
+/* метка формы: подпись сервера, не старше 2 часов */
+$tt = (int)($in['_t'] ?? 0); $ts = (string)($in['_s'] ?? '');
+if ($tt <= 0 || $now - $tt > 7200 || !hash_equals(hash_hmac('sha256', (string)$tt, $KEY), $ts)) out(403, ['ok' => false, 'error' => 'token']);
+/* человек не заполняет форму быстрее 3 секунд */
+if ((int)($in['_f'] ?? 0) < 3000) out(200, ['ok' => true]);
 
 $name    = $clean($in['name'] ?? '', 100);
 $phone   = $clean($in['phone'] ?? '', 40);
@@ -34,19 +66,19 @@ $consent = !empty($in['consent']) && $in['consent'] !== 'false';
 $ads     = !empty($in['ads']) && $in['ads'] !== 'false';
 
 $digits = preg_replace('/\D/', '', $phone) ?? '';
-if ($name === '' || strlen($digits) < 10 || !$consent) out(422, ['ok' => false, 'error' => 'validation']);
+if ($name === '' || mb_strlen($name) > 60 || strlen($digits) < 10 || strlen($digits) > 15 || !preg_match('~^[\d\s()+\-.]+$~', $phone) || !$consent) out(422, ['ok' => false, 'error' => 'validation']);
+/* ссылки в заявке — признак спама */
+if (preg_match('~https?:|www\.|\[url|<a\s|\.(com|net|org|xyz|top|info|biz|online|site|shop)\b~iu', $name . ' ' . $comment)) out(422, ['ok' => false, 'error' => 'links']);
 
-/* простая защита от частых отправок с одного IP */
-$ip = $_SERVER['REMOTE_ADDR'] ?? '';
-$home = dirname(__DIR__, 2);
-$dataDir = (is_dir($home) && is_writable($home)) ? $home . '/csm-data' : __DIR__ . '/.data';
-if (!is_dir($dataDir)) @mkdir($dataDir, 0700, true);
-if (str_ends_with($dataDir, '/.data') && !file_exists($dataDir . '/.htaccess')) @file_put_contents($dataDir . '/.htaccess', "Require all denied\n");
-$rl = $dataDir . '/rl_' . md5($ip);
-$now = time();
-$hits = array_filter(array_map('intval', @file($rl, FILE_IGNORE_NEW_LINES) ?: []), fn($t) => $t > $now - 600);
-if (count($hits) >= 5) out(429, ['ok' => false, 'error' => 'rate']);
-$hits[] = $now; @file_put_contents($rl, implode("\n", $hits));
+/* ограничения частоты: 5 заявок за 10 минут с одного IP, 3 за сутки на один номер, 60 в час всего */
+$limit = static function (string $file, int $window, int $max) use ($now): bool {
+  $hits = array_filter(array_map('intval', @file($file, FILE_IGNORE_NEW_LINES) ?: []), fn($t) => $t > $now - $window);
+  if (count($hits) >= $max) return false;
+  $hits[] = $now; @file_put_contents($file, implode("\n", $hits), LOCK_EX); return true;
+};
+if (!$limit($dataDir . '/rl_' . md5($ip), 600, 5)) out(429, ['ok' => false, 'error' => 'rate']);
+if (!$limit($dataDir . '/rp_' . md5($KEY . $digits), 86400, 3)) out(429, ['ok' => false, 'error' => 'rate']);
+if (!$limit($dataDir . '/rl_all', 3600, 60)) out(429, ['ok' => false, 'error' => 'rate']);
 
 $forms = ['zapis' => 'Форма записи на странице', 'modal' => 'Окно «Записаться»'];
 $when = (new DateTime('now', new DateTimeZone('Asia/Krasnoyarsk')))->format('d.m.Y H:i');

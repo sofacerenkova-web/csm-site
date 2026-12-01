@@ -1,4 +1,5 @@
 User-agent: *
+Disallow: /send.php
 Disallow: /*?q=
 Disallow: /404
 Allow: /
