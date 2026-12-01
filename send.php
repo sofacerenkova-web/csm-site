@@ -104,9 +104,28 @@ $headers = implode("\r\n", [
 ]);
 $sent = @mail(MAIL_TO, $subject, chunk_split(base64_encode($body)), $headers, '-f' . MAIL_FROM);
 
+/* дубль заявки в MAX: ключ бота и получатели в ~/csm-data/max.json (вне сайта, в репозиторий не попадает) */
+$maxSent = null;
+$maxCfg = @json_decode((string)@file_get_contents($dataDir . '/max.json'), true);
+if (is_array($maxCfg) && !empty($maxCfg['token']) && function_exists('curl_init')) {
+  $maxSent = false;
+  $targets = [];
+  foreach ((array)($maxCfg['chat_ids'] ?? []) as $id) $targets[] = 'chat_id=' . rawurlencode((string)$id);
+  foreach ((array)($maxCfg['user_ids'] ?? []) as $id) $targets[] = 'user_id=' . rawurlencode((string)$id);
+  foreach ($targets as $q) {
+    $ch = curl_init('https://platform-api.max.ru/messages?' . $q);
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 6,
+      CURLOPT_HTTPHEADER => ['Authorization: ' . $maxCfg['token'], 'Content-Type: application/json'],
+      CURLOPT_POSTFIELDS => json_encode(['text' => mb_substr($body, 0, 3900)], JSON_UNESCAPED_UNICODE)]);
+    curl_exec($ch);
+    if ((int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE) === 200) $maxSent = true;
+    curl_close($ch);
+  }
+}
+
 /* журнал согласий: дата, IP, версия текста согласия, форма, результат отправки */
-$log = [date('c'), $ip, 'consent=' . $cver, 'ads=' . ($ads ? 1 : 0), 'form=' . $form, 'page=' . $page, 'mail=' . ($sent ? 'ok' : 'fail')];
+$log = [date('c'), $ip, 'consent=' . $cver, 'ads=' . ($ads ? 1 : 0), 'form=' . $form, 'page=' . $page, 'mail=' . ($sent ? 'ok' : 'fail'), 'max=' . ($maxSent === null ? 'off' : ($maxSent ? 'ok' : 'fail'))];
 @file_put_contents($dataDir . '/consent-log.tsv', implode("\t", $log) . "\n", FILE_APPEND | LOCK_EX);
 
-if (!$sent) out(500, ['ok' => false, 'error' => 'mail']);
+if (!$sent && !$maxSent) out(500, ['ok' => false, 'error' => 'mail']);
 out(200, ['ok' => true]);

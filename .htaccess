@@ -51,6 +51,8 @@ RewriteRule ^ - [F,L]
 # обработчик заявок — только GET/POST
 RewriteCond %{REQUEST_METHOD} !^(GET|POST)$
 RewriteRule ^send\.php$ - [F,L]
+# служебные скрипты — только из консоли хостинга
+RewriteRule ^tools/ - [F,L]
 # служебные и чужие пути (сканеры уязвимостей)
 RewriteRule ^(wp-admin|wp-login\.php|wp-content|xmlrpc\.php|phpmyadmin|\.env|\.git) - [F,L,NC]
 
