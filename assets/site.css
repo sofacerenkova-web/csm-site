@@ -1435,3 +1435,20 @@ form.bk.busy button[type=submit]{opacity:.6;pointer-events:none}
 .modal form .sent{padding:44px 16px 36px}
 .modal form .sent p{max-width:360px;margin:0 auto}
 .modal form.done>.x{display:block}
+.ak-tg-b{display:flex;flex-wrap:wrap;gap:10px}.ak-tg-b .btn{align-self:auto}
+/* главная: два направления регенеративной медицины */
+.rg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch}
+.rg2-c{display:flex;flex-direction:column;gap:16px;border-radius:32px;padding:clamp(28px,3.4vw,48px);border:1px solid rgba(23,49,58,.07)}
+.rg2-g{background:radial-gradient(70% 70% at 90% 10%,rgba(213,163,170,.28),rgba(213,163,170,0) 70%),linear-gradient(160deg,#FFFFFF 0%,#FBF3F4 100%)}
+.rg2-t{background:radial-gradient(70% 70% at 90% 10%,rgba(101,197,207,.26),rgba(101,197,207,0) 70%),linear-gradient(160deg,#FFFFFF 0%,#EFF7F6 100%)}
+.rg2-c h3{font:500 clamp(28px,2.6vw,40px)/1.08 var(--serif);color:#17313A;margin:0}
+.rg2-s{font-size:16px;color:#4C6267;margin:0}
+.rg2-l{list-style:none;padding:0;margin:0;display:grid}
+.rg2-l li{position:relative;padding:11px 0 11px 26px;border-top:1px solid rgba(23,49,58,.1);font-size:15.5px;line-height:1.45;color:#2B4148}
+.rg2-l li:last-child{border-bottom:1px solid rgba(23,49,58,.1)}
+.rg2-l li::before{content:"";position:absolute;left:4px;top:19px;width:8px;height:8px;border-radius:50%;background:#B27080}
+.rg2-t .rg-l{margin:0;max-width:none}
+.rg2-t .rg-l li{grid-template-columns:70px 1fr}
+.rg2-c .btn{margin-top:auto;align-self:flex-start;background:#17313A;border-radius:999px;box-shadow:none}
+.rg2-c .btn:hover{background:#B27080}
+@media(max-width:900px){.rg2{grid-template-columns:1fr}}
