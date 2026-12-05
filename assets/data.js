@@ -14,7 +14,7 @@ CSM.DIRECTIONS = [
   {slug:'nevrologiya',   title:'Неврология',                img:'dir-02.webp', from:'2 800 ₽', short:'Приём невролога, в том числе к. м. н.; ботулинотерапия при мигрени, спастичности и дистонии.'},
   {slug:'procedurnyj-kabinet', title:'Процедурный кабинет и физиотерапия', img:'dir-08.webp', from:'100 ₽', short:'Инъекции и капельницы, забор крови и мазков, перевязки, электрофорез, ультрафонофорез.'},
   {slug:'regenerativnye-tekhnologii', title:'Регенеративные технологии', img:'regen-prp.webp', from:'6 000 ₽', short:'PRP- и SVF-терапия суставов, лазерная и регенеративная гинекология: восстановление тканей собственными ресурсами организма.'},
-  {slug:'terapiya-i-specialisty', title:'Терапия и узкие специалисты', img:'dir-03.webp', from:'2 500 ₽', short:'Терапевт и медицинский психолог: первичный осмотр, обследование и наблюдение.'},
+  {slug:'terapiya-i-specialisty', title:'Терапия и узкие специалисты', img:'dir-03.webp', from:'2 500 ₽', short:'Терапевт и психолог: первичный осмотр, обследование и наблюдение.'},
   {slug:'travmatologiya-ortopediya', title:'Травматология и ортопедия', img:'dir-04.webp', from:'2 300 ₽', short:'Консультации, внутрисуставные инъекции, PRP- и SVF-PRP-терапия суставов.'},
   {slug:'diagnostika',   title:'УЗИ и функциональная диагностика', img:'dir-06.webp', from:'400 ₽', short:'УЗИ органов, сосудов и суставов, ЭКГ, холтер, СМАД, ЭЭГ, КТГ плода.'},
   {slug:'endokrinologiya', title:'Эндокринология', img:'dir-15.webp', from:'2 800 ₽', short:'Приём эндокринолога: щитовидная железа, сахар крови, гормональные нарушения. УЗИ щитовидной железы — в центре.'}
@@ -177,7 +177,7 @@ CSM.PRICES = [
  ]},
  {cat:'Терапия и узкие специалисты', dir:'terapiya-i-specialisty', items:[
   ['В01.047.001','Приём (осмотр, консультация) врача-терапевта','2 500'],
-  ['В01.070.009','Приём медицинского психолога','2 500']
+  ['В01.070.009','Приём психолога','2 500']
  ]},
  {cat:'Травматология и ортопедия', dir:'travmatologiya-ortopediya', items:[
   ['В01.050.001','Приём (осмотр, консультация) врача — травматолога-ортопеда','2 300'],
@@ -255,7 +255,7 @@ CSM.DOCTORS = [
  {id:'kogan', name:'Коган Марина Владимировна', role:'Врач ультразвуковой диагностики', spec:'УЗИ', dirs:['diagnostika'], edu:'Красноярский государственный медицинский университет им. проф. В. Ф. Войно-Ясенецкого', exp:'36 лет', sched:null, room:null, qual:null, photo:'assets/img/doctors/kogan.webp', pd:null},
  {id:'ulyanova', name:'Ульянова Татьяна Владимировна', role:'Врач ультразвуковой диагностики', spec:'УЗИ', dirs:['diagnostika'], edu:'Красноярский государственный медицинский университет, 2012', exp:'более 10 лет', sched:null, room:null, qual:null, photo:'assets/img/doctors/ulyanova.webp', pd:null},
  {id:'yugminas', name:'Югминас Анна Сергеевна', role:'Врач функциональной диагностики', spec:'Функциональная диагностика', dirs:['diagnostika'], edu:'Красноярский государственный медицинский университет им. проф. В. Ф. Войно-Ясенецкого, 2006', exp:'19 лет', sched:null, room:null, qual:null, photo:'assets/img/doctors/yugminas.webp', pd:null},
- {id:'lyubochkina', name:'Любочкина Людмила Владимировна', role:'Медицинская сестра, специалист по массажу', spec:'Массаж', dirs:['massazh','procedurnyj-kabinet'], edu:null, exp:null, sched:null, room:null, qual:null, photo:'assets/img/doctors/lyubochkina.webp', pd:null},
+ {id:'lyubochkina', name:'Любочкина Людмила Владимировна', role:'Медицинская сестра, специалист по массажу', spec:'Массаж', dirs:['massazh'], edu:null, exp:null, sched:null, room:null, qual:null, photo:'assets/img/doctors/lyubochkina.webp', pd:null},
  {id:'sherstneva', name:'Шерстнева Гузаль Бахтиеровна', role:'Специалист по массажу', spec:'Массаж', dirs:['massazh'], edu:null, exp:null, sched:null, room:null, qual:null, photo:'assets/img/doctors/sherstneva.webp', pd:null},
  {id:'kondratova', name:'Кондратова Евгения Викторовна', role:'Специалист по массажу', spec:'Массаж', dirs:['massazh'], edu:null, exp:null, sched:null, room:null, qual:null, photo:'assets/img/doctors/kondratova.webp', pd:null},
  {id:'belyaeva', name:'Беляева Оксана Владимировна', role:'Медицинская сестра', spec:'Процедурный кабинет', dirs:['procedurnyj-kabinet'], edu:null, exp:null, sched:null, room:null, qual:null, photo:null, pd:null}
