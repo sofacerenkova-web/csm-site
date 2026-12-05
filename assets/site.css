@@ -1464,3 +1464,5 @@ form.bk.busy button[type=submit]{opacity:.6;pointer-events:none}
 .rg2-hd .rg-k{margin-bottom:4px}
 @media (max-width:700px){.rg2-im{width:46%}.rg2-t .rg2-im{width:40%}.rg2-hd,.rg2-g .rg2-hd{max-width:62%;min-height:0}.rg2-c h3{font-size:26px}}
 .rg2-t .rg2-im{width:min(44%,290px);-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,#000 72%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,#000 72%,transparent 100%);mask-composite:intersect}
+.rg2-g .rg2-im{width:min(48%,320px);-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,#000 72%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,#000 72%,transparent 100%);mask-composite:intersect}
+@media (max-width:700px){.rg2-g .rg2-im{width:46%}}
