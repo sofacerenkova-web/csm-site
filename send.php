@@ -83,6 +83,22 @@ if (!$limit($dataDir . '/rl_' . md5($ip), 600, 5)) out(429, ['ok' => false, 'err
 if (!$limit($dataDir . '/rp_' . md5($KEY . $digits), 86400, 3)) out(429, ['ok' => false, 'error' => 'rate']);
 if (!$limit($dataDir . '/rl_all', 3600, 60)) out(429, ['ok' => false, 'error' => 'rate']);
 
+/* источник заявки: UTM-метки и yclid, сохранённые на сайте при входе по рекламе */
+$utmIn = is_array($in['utm'] ?? null) ? $in['utm'] : [];
+$utm = [];
+foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid', 'gclid', 'landing', 'referrer'] as $k) {
+  $v = $clean(is_scalar($utmIn[$k] ?? null) ? (string)$utmIn[$k] : '', 200);
+  if ($v !== '') $utm[$k] = $v;
+}
+$src = 'прямой заход или поиск';
+if (!empty($utm['yclid']) || (isset($utm['utm_source']) && preg_match('~yandex|direct~i', $utm['utm_source']) && preg_match('~cpc|ppc|cpm|paid|context~i', $utm['utm_medium'] ?? 'cpc'))) $src = 'Яндекс Директ';
+elseif (!empty($utm['gclid'])) $src = 'Google Реклама';
+elseif (!empty($utm['utm_source'])) $src = $utm['utm_source'] . (!empty($utm['utm_medium']) ? ' / ' . $utm['utm_medium'] : '');
+elseif (!empty($utm['referrer'])) $src = 'переход с ' . $utm['referrer'];
+$utmText = "\nИсточник: $src\n";
+foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid', 'gclid'] as $k) if (isset($utm[$k])) $utmText .= "$k: {$utm[$k]}\n";
+if (isset($utm['landing'])) $utmText .= "Страница входа: {$utm['landing']}\n";
+
 $forms = ['zapis' => 'Форма записи на странице', 'modal' => 'Окно «Записаться»'];
 $when = (new DateTime('now', new DateTimeZone('Asia/Krasnoyarsk')))->format('d.m.Y H:i');
 
@@ -93,7 +109,8 @@ $body = "Новая заявка с сайта csm-ci.ru\n\n"
       . ($comment !== '' ? "Комментарий: $comment\n" : '')
       . "\nСогласие на обработку ПДн: да (версия текста $cver)\n"
       . 'Согласие на рекламные рассылки: ' . ($ads ? 'да' : 'нет') . "\n"
-      . 'Форма: ' . ($forms[$form] ?? $form) . "\nСтраница: $page\nВремя (Красноярск): $when\n";
+      . 'Форма: ' . ($forms[$form] ?? $form) . "\nСтраница: $page\nВремя (Красноярск): $when\n"
+      . $utmText;
 
 $subject = '=?UTF-8?B?' . base64_encode('Заявка с сайта: ' . $name . ($dir !== '' ? ' — ' . $dir : '')) . '?=';
 $headers = implode("\r\n", [

@@ -1,4 +1,17 @@
 if(/github\.io$/.test(location.hostname)){location.replace('https://csm-ci.ru'+location.pathname.replace(/^\/csm-site/,'').replace(/\.html$/,'').replace(/\/index$/,'/')+location.hash)}
+/* UTM-метки и yclid: запоминаем при входе по рекламе на 30 дней и передаём в заявку с любой страницы */
+(function(){const K='csm_utm',KEYS=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','yclid','gclid'];
+ const rd=()=>{try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o&&Date.now()-o.t<2592e6)return o}catch(e){}
+  try{const m=document.cookie.match(/(?:^|; )csm_utm=([^;]*)/);if(m){const o=JSON.parse(decodeURIComponent(m[1]));if(o&&Date.now()-o.t<2592e6)return o}}catch(e){}return null};
+ const wr=o=>{const v=JSON.stringify(o);try{localStorage.setItem(K,v)}catch(e){}
+  try{document.cookie=K+'='+encodeURIComponent(v)+';path=/;max-age=2592000;SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(e){}};
+ let q;try{q=new URLSearchParams(location.search)}catch(e){return}
+ const p={};KEYS.forEach(k=>{const v=q.get(k);if(v)p[k]=v.slice(0,200)});
+ let ref='';try{const r=document.referrer&&new URL(document.referrer);if(r&&r.hostname!==location.hostname)ref=r.hostname}catch(e){}
+ const cur=rd();
+ if(Object.keys(p).length)wr({p,land:location.pathname,ref,t:Date.now()});
+ else if(!cur&&ref)wr({p:{},land:location.pathname,ref,t:Date.now()});
+ window.CSM_UTM=()=>rd()})();
 /* Новая страница всегда открывается сверху (кроме якорей и кнопки «Назад») */
 (function(){let t='navigate';try{const n=performance.getEntriesByType('navigation')[0];if(n)t=n.type}catch(e){}
  if(t==='back_forward'||location.hash)return;
@@ -64,6 +77,7 @@ $$('form.bk').forEach(f=>{const hp=document.createElement('input');hp.name='webs
  $$('input,select,textarea',f).forEach(x=>{if(x.name)data[x.name]=x.type==='checkbox'?x.checked:x.value});
  const er=$('.ferr',f),et=er&&er.dataset.t;
  f.classList.add('busy');
+ try{const u=window.CSM_UTM&&window.CSM_UTM();if(u)data.utm={...u.p,landing:u.land||'',referrer:u.ref||''}}catch(_){}
  data._f=Math.round(performance.now());
  const go=()=>fetch('/send.php?token=1',{cache:'no-store',credentials:'same-origin'}).then(r=>r.json()).then(k=>{data._t=k.t;data._s=k.s;
  return fetch('/send.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
