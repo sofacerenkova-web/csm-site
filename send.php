@@ -86,7 +86,7 @@ if (!$limit($dataDir . '/rl_all', 3600, 60)) out(429, ['ok' => false, 'error' =>
 /* источник заявки: UTM-метки и yclid, сохранённые на сайте при входе по рекламе */
 $utmIn = is_array($in['utm'] ?? null) ? $in['utm'] : [];
 $utm = [];
-foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid', 'gclid', 'landing', 'referrer'] as $k) {
+foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid', 'gclid', 'group', 'source_type', 'source', 'landing', 'referrer'] as $k) {
   $v = $clean(is_scalar($utmIn[$k] ?? null) ? (string)$utmIn[$k] : '', 200);
   if ($v !== '') $utm[$k] = $v;
 }
@@ -96,7 +96,8 @@ elseif (!empty($utm['gclid'])) $src = 'Google Реклама';
 elseif (!empty($utm['utm_source'])) $src = $utm['utm_source'] . (!empty($utm['utm_medium']) ? ' / ' . $utm['utm_medium'] : '');
 elseif (!empty($utm['referrer'])) $src = 'переход с ' . $utm['referrer'];
 $utmText = "\nИсточник: $src\n";
-foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid', 'gclid'] as $k) if (isset($utm[$k])) $utmText .= "$k: {$utm[$k]}\n";
+$lbl = ['group' => 'Группа объявлений', 'source_type' => 'Тип площадки', 'source' => 'Площадка'];
+foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'group', 'source_type', 'source', 'yclid', 'gclid'] as $k) if (isset($utm[$k])) $utmText .= ($lbl[$k] ?? $k) . ": {$utm[$k]}\n";
 if (isset($utm['landing'])) $utmText .= "Страница входа: {$utm['landing']}\n";
 
 $forms = ['zapis' => 'Форма записи на странице', 'modal' => 'Окно «Записаться»'];
