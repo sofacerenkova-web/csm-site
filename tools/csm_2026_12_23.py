@@ -67,7 +67,7 @@ def faq_ld(p):
     for mm in re.finditer(r'(<script type="application/ld\+json">)(.*?)(</script>)', s, re.S):
         try: d = json.loads(mm.group(2))
         except Exception: continue
-        if d.get('@type') == 'FAQPage':
+        if isinstance(d, dict) and d.get('@type') == 'FAQPage':
             d['mainEntity'] = ent
             files[p] = s[:mm.start(2)] + json.dumps(d, ensure_ascii=False) + s[mm.end(2):]
             log.append('OK   %s: faq-ld rebuilt (%d)' % (p, len(ent))); return
